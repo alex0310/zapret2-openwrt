@@ -703,6 +703,7 @@ function renderFinderUI() {
 			{ value: '46', label: 'IPv4+IPv6' }
 		], '4')),
 		field(_('Level') + ': ', sel('rf_scanlevel', [
+			{ value: 'veryquick', label: 'veryquick (stop after first hit)' },
 			{ value: 'quick', label: 'quick' },
 			{ value: 'standard', label: 'standard' },
 			{ value: 'force', label: 'force' }

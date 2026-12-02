@@ -24,7 +24,7 @@ const STOP_FILE: &str = "/tmp/zapret2-finder.stop";
 const DEFAULT_BASE: &str = "/opt/zapret2";
 const MARK: u32 = 0x4000_0000;
 const QNUM: u32 = 65300;
-const VERSION: &str = "1.0.1-r1";
+const VERSION: &str = "1.0.2-r1";
 
 static INTERRUPTED: AtomicBool = AtomicBool::new(false);
 
@@ -230,7 +230,7 @@ fn usage(prog: &str) {
     println!("  --extra-pre ARGS --extra-post ARGS --max-found N --fake-repeats N");
     println!("  --test-strategy ARGS    Test a single strategy");
     println!("  --builtin               Use built-in host list (33 hosts)");
-    println!("  -s, --scan LEVEL        quick|standard|force (default: standard)");
+    println!("  -s, --scan LEVEL        veryquick|quick|standard|force (default: standard)");
     println!("  -j, --json              JSON output");
     println!("  -h, --help              Show this help");
     println!("  --device-check          Device compatibility check");
@@ -438,7 +438,13 @@ fn main() {
             }
             "-s" | "--scan" => {
                 if let Some(v) = next(&mut i) {
-                    o.scan = v;
+                    match v.as_str() {
+                        "veryquick" | "quick" | "standard" | "force" => o.scan = v,
+                        _ => {
+                            eprintln!("unknown scan level: {}", v);
+                            exit(2);
+                        }
+                    }
                 }
             }
             "-j" | "--json" => o.json = true,
@@ -460,6 +466,12 @@ fn main() {
     if unsafe { geteuid() } != 0 {
         eprintln!("this program requires root privileges");
         exit(1);
+    }
+
+    // veryquick stops after the first working strategy unless the caller
+    // explicitly requested a different --max-found.
+    if o.scan == "veryquick" && o.max_found == 0 {
+        o.max_found = 1;
     }
 
     if !o.ipv4 && !o.ipv6 {
@@ -1213,6 +1225,12 @@ fn build_strategies(o: &Opts) -> (Vec<String>, Vec<(String, String)>) {
 
     let (ttls, positions, tls_limit, quic_limit): (Vec<u32>, Vec<&str>, usize, usize) =
         match o.scan.as_str() {
+            "veryquick" => (
+                vec![2],
+                vec!["1"],
+                1,
+                1,
+            ),
             "quick" => (
                 vec![2, 4],
                 vec!["1", "midsld"],
@@ -1470,6 +1488,7 @@ fn build_strategies(o: &Opts) -> (Vec<String>, Vec<(String, String)>) {
     let mut seen = HashSet::new();
     out.retain(|s| seen.insert(s.clone()));
     let limit = match o.scan.as_str() {
+        "veryquick" => 15,
         "quick" => 40,
         "force" => 600,
         _ => 160,
