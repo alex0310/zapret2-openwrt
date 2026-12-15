@@ -10,7 +10,7 @@
 'require view.zapret2.autohostlist as autohostlistTab';
 'require view.zapret2.blockcheck as blockcheckTab';
 'require view.zapret2.rr_blockcheck2 as finderTab';
-'require view.zapret2.debuglog as debuglogTab';
+'require view.zapret2.debuglog2 as debuglogTab';
 var _finderAvailable = false;
 function load() {
 	return Promise.all([

@@ -3,11 +3,15 @@ clients4.google.com
 ggpht.com
 google-analytics.com
 googleadservices.com
-googleapis.com
+youtubei.googleapis.com
 googletagmanager.com
 googlesyndication.com
 googletagservices.com
 googleusercontent.com
+yt1.googleusercontent.com
+yt2.googleusercontent.com
+yt3.googleusercontent.com
+yt4.googleusercontent.com
 googlevideo.com
 gserviceaccount.com
 gstatic.com
@@ -19,6 +23,7 @@ nhacmp3youtube.com
 o.pki.goog
 play.google.com
 wide-youtube.l.google.com
+youtube-ui.l.google.com
 withgoogle.com
 youtu.be
 youtube.co
@@ -29,3 +34,4 @@ yt-video-upload.l.google.com
 yt.be
 ytimg.com
 ytimg.l.google.com
+ytstatic.l.google.com

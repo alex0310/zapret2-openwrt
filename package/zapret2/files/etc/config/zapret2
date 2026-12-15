@@ -24,7 +24,7 @@ config zapret2 'main'
 	option nfqws_udp_pkt_out '5'
 	option nfqws_udp_pkt_in '3'
 	option lua_gc '600'
-	option ctrack_timeouts ''
+	option ctrack_timeouts '60:300:60:60'
 	option set_maxelem '522288'
 	option gzip_lists '1'
 	option mdig_threads '30'
@@ -49,6 +49,9 @@ config list 'list_hosts_user_exclude'
 
 config list 'list_hosts_youtube'
 	option path '/opt/zapret2/ipset/zapret_hosts_youtube.txt'
+
+config list 'list_hosts_googlevideo'
+	option path '/opt/zapret2/ipset/zapret_hosts_googlevideo.txt'
 
 config blob 'blob_dht_find_node'
 	option path '/opt/zapret2/files/fake/dht_find_node.bin'
@@ -210,15 +213,29 @@ config blob 'blob_zero_1024'
 	option path '/opt/zapret2/files/fake/zero_1024.bin'
 	option enabled '0'
 
+config strategy 'googlevideo'
+	option port '443'
+	list protocol 'tcp'
+	list filter_l3 'ipv4'
+	list filter_l7 'tls'
+	list hostlist 'list_hosts_googlevideo'
+	option script '--payload=tls_client_hello
+--lua-desync=circular:fails=3:time=60
+--lua-desync=multidisorder:strategy=1:pos=1,sniext+1,host+2,midsld
+--lua-desync=fakeddisorder:strategy=2:pos=midsld:tcp_md5:repeats=1
+--lua-desync=fake:strategy=3:blob=blob_tls_clienthello_www_google_com:optional:tcp_md5:repeats=1:tls_mod=rnd,dupsid,sni=www.google.com
+--lua-desync=multidisorder:strategy=3:pos=1,sniext+1,host+2,midsld:final'
+
 config strategy 'youtube'
 	option port '443'
 	list protocol 'tcp'
 	list filter_l3 'ipv4'
 	list filter_l7 'tls'
 	list hostlist 'list_hosts_youtube'
+	list hostlist_exclude 'list_hosts_user_exclude'
 	option script '--out-range=-s34228
 --payload=tls_client_hello
---in-range=-s5556 --lua-desync=circular:fails=3:maxtime=60
+--in-range=-s5556 --lua-desync=circular:fails=3:time=60
 --in-range=x
 --lua-desync=fake:blob=0x0F0F0F0F:tcp_seq=-10000:tcp_ack=-66000:badsum:strategy=1
 --lua-desync=fake:blob=blob_tls_clienthello_www_google_com:optional:tcp_seq=-10000:tcp_ack=-66000:badsum:tls_mod=rnd,dupsid,sni=ggpht.com:strategy=1
@@ -268,7 +285,7 @@ config strategy 'default'
 	list hostlist_exclude 'list_hosts_user_exclude'
 	option script '--out-range=-s34228
 --payload=tls_client_hello
---in-range=-s5556 --lua-desync=circular:fails=3:maxtime=60
+--in-range=-s5556 --lua-desync=circular:fails=3:time=60
 --in-range=x
 --lua-desync=hostfakesplit:midhost=host-2:host=rzd.ru:tcp_seq=0:tcp_ack=-66000:badsum:strategy=1
 --lua-desync=multisplit:seqovl=681:seqovl_pattern=blob_stun:strategy=2

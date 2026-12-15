@@ -1,13 +1,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=zapret2
-PKG_VERSION:=1.0.8
+PKG_VERSION:=1.0.9
 PKG_RELEASE:=1
 
-PKG_SOURCE:=v1.0.8.tar.gz
+PKG_SOURCE:=v1.0.9.tar.gz
 PKG_SOURCE_URL:=https://github.com/bol-van/zapret2/archive/refs/tags/
-PKG_HASH:=08e13c71c480c9a3b3923992fbd480c61ea987bf53f075dc00373457daf1b765
-PKG_BUILD_DIR:=$(BUILD_DIR)/zapret2-1.0.8
+PKG_HASH:=bcd7788845f26566a011f8b900bf5d4344229ceb07e15381342868df278c366f
+PKG_BUILD_DIR:=$(BUILD_DIR)/zapret2-1.0.9
 
 PKG_BUILD_PARALLEL:=1
 PKG_MAINTAINER:=bol-van
@@ -95,7 +95,7 @@ endef
 
 define Package/zapret2/description
  zapret2 is a DPI bypass tool using nfqws2.
- Includes nfqws2/mdig built from upstream v1.0.8, Lua scripts, firewall
+ Includes nfqws2/mdig built from upstream v1.0.9, Lua scripts, firewall
  scripts, a Rust management CLI and a Rust strategy finder.
 endef
 
@@ -156,6 +156,8 @@ define Package/zapret2/conffiles
 /opt/zapret2/ipset/zapret_hosts_user_exclude.txt.default
 /opt/zapret2/ipset/zapret_hosts_youtube.txt
 /opt/zapret2/ipset/zapret_hosts_youtube.txt.default
+/opt/zapret2/ipset/zapret_hosts_googlevideo.txt
+/opt/zapret2/ipset/zapret_hosts_googlevideo.txt.default
 endef
 
 $(eval $(call BuildPackage,zapret2))

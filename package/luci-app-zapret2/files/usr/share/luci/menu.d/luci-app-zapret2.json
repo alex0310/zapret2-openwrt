@@ -4,7 +4,7 @@
 		"order": 60,
 		"action": {
 			"type": "view",
-			"path": "zapret2/zapret2"
+			"path": "zapret2/zapret2v2"
 		},
 		"depends": {
 			"acl": [ "luci-app-zapret2" ]

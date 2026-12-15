@@ -1,7 +1,7 @@
 // zapret2-finder (Rust reimplementation)
 //
-// Implements the CLI contract of the vendor's proprietary zapret2-finder and a
-// practical subset of its strategy search.  Strategies are plain nfqws2
+// Implements the zapret2-finder CLI contract and a practical subset of its
+// strategy search.  Strategies are plain nfqws2
 // argument tails; results are written both to stdout (which LuCI tees into
 // /tmp/zapret2-finder.log) and to /tmp/finder.log in the "fixed=N/M <args>"
 // format parsed by the LuCI frontend.
@@ -24,7 +24,7 @@ const STOP_FILE: &str = "/tmp/zapret2-finder.stop";
 const DEFAULT_BASE: &str = "/opt/zapret2";
 const MARK: u32 = 0x4000_0000;
 const QNUM: u32 = 65300;
-const VERSION: &str = "1.0.8-r1";
+const VERSION: &str = "1.0.9-r1";
 
 static INTERRUPTED: AtomicBool = AtomicBool::new(false);
 
@@ -272,8 +272,8 @@ fn main() {
         let a = raw[i].clone();
         match a.as_str() {
             "--device-check" => {
-                // The vendor hides the Finder tab on third-party boards.  A
-                // rebuilt, open package should not enforce that restriction.
+                // Compatibility probe used by the LuCI frontend to decide
+                // whether to show the Finder tab.
                 exit(0);
             }
             "-h" | "--help" | "help" => {

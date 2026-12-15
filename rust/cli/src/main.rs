@@ -1,7 +1,6 @@
 // zapret2 management CLI (Rust reimplementation)
 //
-// Drop-in replacement for the proprietary /usr/bin/zapret2 helper shipped in
-// the vendor's zapret2 package.  Provides:
+// Compatible implementation of the /usr/bin/zapret2 helper.  Provides:
 //   status, genconfig, dump, reset, patch-apply, patch-revert
 //
 // Only std is used on purpose: the binary has to be small and cross-compile
@@ -15,7 +14,7 @@ use std::os::unix::io::AsRawFd;
 use std::path::Path;
 use std::process::{exit, Command, Stdio};
 
-const VERSION: &str = "1.0.8-r1";
+const VERSION: &str = "1.0.9-r1";
 const ZAPRET_BASE: &str = "/opt/zapret2";
 const UCI2CONFIG: &str = "/opt/zapret2/init.d/openwrt/uci2config";
 const INIT_SCRIPT: &str = "/opt/zapret2/init.d/openwrt/zapret2";

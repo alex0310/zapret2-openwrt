@@ -343,6 +343,7 @@ graphql-web.kinopoisk.ru
 graphql.kinopoisk.ru
 gu-st.ru
 guns.mail.ru
+hcaptcha.com
 hd.kinopoisk.ru
 health.mail.ru
 help.max.ru

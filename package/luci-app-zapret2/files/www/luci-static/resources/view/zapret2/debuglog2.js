@@ -6,6 +6,8 @@
 'require poll';
 
 var _pollFn = null;
+var _logFull = {};
+var _logFilter = {};
 
 function escapeCssSelector(str) {
 	return str.replace(/["\\]/g, '\\$&');
@@ -106,6 +108,58 @@ function retrieveLogs() {
 	});
 }
 
+/* Extract distinct "profile N (name)" tokens from a debug log. */
+function extractProfiles(data) {
+	var seen = {}, out = [], re = /profile (\d+) \(([^)]+)\)/g, m;
+	while ((m = re.exec(data || '')) !== null) {
+		if (!seen[m[1]]) {
+			seen[m[1]] = true;
+			out.push({
+				n: parseInt(m[1], 10),
+				name: m[2],
+				token: 'profile ' + m[1] + ' (' + m[2] + ')'
+			});
+		}
+	}
+	out.sort(function(a, b) { return a.n - b.n; });
+	return out;
+}
+
+/* Split a debug log into a preamble plus one block per packet.
+ * A block starts at "packet: id=N len=" and covers everything up to the
+ * next packet, including its "packet: id=N pass/drop" closing line. */
+function splitLogBlocks(full) {
+	var lines = full.split('\n');
+	var starts = [], re = /^packet: id=\d+ len=/;
+	for (var i = 0; i < lines.length; i++) {
+		if (re.test(lines[i])) starts.push(i);
+	}
+	if (!starts.length) return [lines];
+	var blocks = [lines.slice(0, starts[0])];
+	for (var j = 0; j < starts.length; j++) {
+		var end = j + 1 < starts.length ? starts[j + 1] : lines.length;
+		blocks.push(lines.slice(starts[j], end));
+	}
+	return blocks;
+}
+
+/* Keep whole packet blocks that mention the selected profile. This retains
+ * all related lines (IP4/TCP headers, dpi desync, verdict) even though only
+ * one line in the block carries the profile name. '' means the full log. */
+function applyProfileFilter(textareaId) {
+	var textarea = document.getElementById(textareaId);
+	if (!textarea) return;
+	var full = _logFull[textareaId] || '';
+	var token = _logFilter[textareaId] || '';
+	if (!token) {
+		textarea.value = full;
+		return;
+	}
+	textarea.value = splitLogBlocks(full).filter(function(block) {
+		return block.some(function(line) { return line.indexOf(token) !== -1; });
+	}).map(function(block) { return block.join('\n'); }).join('\n');
+}
+
 function pollLog(path, textareaId) {
 	var textarea = document.getElementById(textareaId);
 	if (!textarea) return;
@@ -115,7 +169,8 @@ function pollLog(path, textareaId) {
 		return fs.read_direct(path);
 	}).then(function(content) {
 		if (textarea && content) {
-			textarea.value = content;
+			_logFull[textareaId] = content;
+			applyProfileFilter(textareaId);
 			textarea.scrollTop = textarea.scrollHeight;
 		}
 	}).catch(function() {});
@@ -138,6 +193,13 @@ function renderDebuglogUI() {
 			return;
 		}
 
+		/* Main is the primary log and carries the profile filter; show it first. */
+		logdata.sort(function(a, b) {
+			if (a.cfgname === 'main') return -1;
+			if (b.cfgname === 'main') return 1;
+			return 0;
+		});
+
 		var tabButtons = E('ul', { 'class': 'cbi-tabmenu' });
 		var tabContents = E('div', { 'class': 'cbi-tabcontainer' });
 
@@ -145,6 +207,45 @@ function renderDebuglogUI() {
 			var tabId = 'log-' + log.cfgname;
 			var textareaId = 'textarea-' + log.cfgname;
 			var isActive = index === 0;
+
+			_logFull[textareaId] = log.data || '';
+			_logFilter[textareaId] = '';
+
+			var profileBar = E('span', {});
+			if (log.cfgname === 'main') {
+				var options = [E('option', { 'value': '' }, _('All profiles'))];
+				extractProfiles(log.data).forEach(function(p) {
+					options.push(E('option', { 'value': p.token },
+						_('Profile') + ' ' + p.n + ' (' + p.name + ')'));
+				});
+				var profileSelect = E('select', {
+					'id': 'profile-filter-' + log.cfgname,
+					'class': 'cbi-input-select'
+				}, options);
+				var doApply = function() {
+					_logFilter[textareaId] = profileSelect.value;
+					applyProfileFilter(textareaId);
+					var ta = document.getElementById(textareaId);
+					if (ta) ta.scrollTop = ta.scrollHeight;
+				};
+				profileBar = E('div', { 'class': 'zapret2-log-filter' }, [
+					E('label', { 'style': 'font-weight: bold; margin-right: 6px;' }, _('Profile filter') + ':'),
+					profileSelect,
+					' ',
+					E('button', {
+						'class': 'btn cbi-button cbi-button-action',
+						'click': doApply
+					}, _('Apply filter')),
+					' ',
+					E('button', {
+						'class': 'btn cbi-button cbi-button-reset',
+						'click': function() {
+							profileSelect.value = '';
+							doApply();
+						}
+					}, _('Reset'))
+				]);
+			}
 
 			var li = E('li', {
 				'class': isActive ? 'cbi-tab' : 'cbi-tab-disabled',
@@ -183,6 +284,7 @@ function renderDebuglogUI() {
 				E('div', { 'class': 'cbi-section' }, [
 					E('p', { 'class': 'cbi-section-descr' }, _('Path:') + ' ' + log.filename),
 					E('div', { 'style': 'margin-bottom: 10px;' }, [
+						profileBar,
 						E('button', {
 							'class': 'btn cbi-button cbi-button-neutral',
 							'style': 'margin-right: 5px;',

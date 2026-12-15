@@ -3,6 +3,21 @@
  * Modal window sizes
  */
 
+/* Profile filter on the Main debug log tab */
+.zapret2-log-filter {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    vertical-align: middle;
+    margin: 0 15px 0 0;
+    padding: 4px 8px;
+    border: 1px solid #ddd;
+    border-left: 4px solid #4a90d9;
+    border-radius: 3px;
+    background: #f7f9fc;
+}
+
 /* Update notification on the main page */
 .zapret2-update-banner {
     display: none;

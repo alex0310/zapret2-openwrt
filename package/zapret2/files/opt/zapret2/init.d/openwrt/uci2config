@@ -31,6 +31,25 @@ validate_ports() {
     printf '%s' "$1" | grep -qE '^~?[0-9]+(-[0-9]+)?(,~?[0-9]+(-[0-9]+)?)*$'
 }
 
+# nfqws2 refuses to register the same list file twice in one profile.
+# Users may also put --hostlist=... directly into the "script" field, so
+# deduplicate list arguments across both generated and free-form parts.
+deduplicate_list_args() {
+    local opts="$1" out="" seen="" a
+    for a in $opts; do
+        case "$a" in
+            --hostlist=*|--hostlist-exclude=*|--ipset=*|--ipset-exclude=*|--hostlist-auto=*)
+                case "|$seen|" in
+                    *"|$a|"*) continue ;;
+                esac
+                seen="$seen|$a"
+                ;;
+        esac
+        out="$out${out:+ }$a"
+    done
+    printf '%s' "$out"
+}
+
 # Acquire lock to prevent race conditions
 exec 200>"$LOCK_FILE"
 flock -n 200 || {
@@ -433,6 +452,7 @@ _process_strategy() {
         strategy_opts="$strategy_opts $_part"
     done
     [ -n "$script" ] && strategy_opts="$strategy_opts $script"
+    strategy_opts=$(deduplicate_list_args "$strategy_opts")
 
     # Add --new separator between strategies
     [ "$STRATEGY_NUM" -gt 0 ] && NFQWS2_OPT="$NFQWS2_OPT --new"
